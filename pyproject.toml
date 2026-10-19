@@ -1,0 +1,29 @@
+[project]
+name = "donutmint"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "accelerate>=1.15.0",
+    "datasets>=5.1.0",
+    "ipykernel>=7.4.0",
+    "ipywidgets>=8.1.9",
+    "matplotlib>=3.11.2",
+    "pillow>=12.3.0",
+    "python-dotenv>=1.2.4",
+    "torch>=2.14.1",
+    "torchvision>=0.29.1",
+    "transformers>=5.20.1",
+    "tyro>=1.0.16",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+    "ruff>=0.17.1",
+    "ty>=0.0.89",
+]
+
+[tool.ruff]
+line-length = 120
