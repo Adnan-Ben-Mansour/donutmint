@@ -1,0 +1,7 @@
+_target_: src.data.vqa_dataset.DocVQA
+dataset_name: HuggingFaceM4/DocumentVQA
+dataset_split: train
+data_name: DocVQA_train
+metric: anls
+shuffle: true
+seed: 0

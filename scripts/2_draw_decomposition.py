@@ -1,3 +1,4 @@
+from src.utils.config import instantiate_config
 import colorsys
 
 import torch
@@ -18,21 +19,17 @@ DECOMPOSED = ["SI", "SQ", "SK", "SV", "SAV", "SO", "CI", "CQ", "CA", "CAV", "CO"
 def main(
     n: int = 32,
     batch_size: int = 8,
+    data_cfg: str = "./config/data/docvqa_validation.yaml",
     output: str = "./outputs/donut_decomposition",
 ):
-    dataset = load_dataset("HuggingFaceM4/DocumentVQA", split="validation")
-    idxs, seen = [], set()
-    for i, doc in enumerate(dataset["docId"]):
-        if doc not in seen:
-            seen.add(doc)
-            idxs.append(i)
-        if len(idxs) == n:
-            break
+    dataset = instantiate_config(data_cfg)
+    idxs = list(range(0, len(dataset), len(dataset) // n))[:n]
+    assert len(idxs) == n, f"error: size of idxs {len(idxs)} != n {n}"
 
     hdonut = HyperDonut(Donut())
-    images, questions, _ = hdonut.model.load(dataset, idxs)
+    sample = [dataset[idx] for idx in idxs]
     keys = ["INP", "OUT"] + [f"{code}{l}" for l in range(4) for code in DECOMPOSED]
-    activations = collect(hdonut, images, questions, keys, batch_size)
+    activations = collect(hdonut, sample, keys, batch_size)
 
     norms = {key: decompose(a) for key, a in activations.items()}
     torch.save({"idxs": idxs, "norms": norms}, f"{output}.pt")

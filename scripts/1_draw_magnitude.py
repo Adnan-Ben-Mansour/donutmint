@@ -2,18 +2,19 @@ import colorsys
 
 import torch
 import tyro
-from datasets import load_dataset
 
 from src.interp.hyperdonut import HyperDonut
 from src.models.donut import Donut
 from src.rendering.drawer import Drawer
 from src.rendering.primitives import draw_hbar
 from src.rendering.teacher import draw_donut
+from src.utils.config import instantiate_config
 
 
 def main(
     n_samples: int = 32,
     batch_size: int = 8,
+    data_cfg: str = "./config/data/docvqa_validation.yaml",
 ):
     n_tokens = 1
     fontsize = 48
@@ -60,7 +61,8 @@ def main(
 
     theme = {k: colorsys.hsv_to_rgb(*v) for k, v in hsv_theme.items()}
 
-    dataset = load_dataset("HuggingFaceM4/DocumentVQA", split="validation")
+    dataset = instantiate_config(data_cfg)
+
     all_modules = ["EMB", "INP", "OUT"] + [
         f"{code}{l}"
         for l in range(4)
@@ -91,8 +93,8 @@ def main(
     rms_per_key: dict[str, list[torch.Tensor]] = {}
     for start in range(0, n_samples, batch_size):
         idxs = list(range(start, min(start + batch_size, n_samples)))
-        images, questions, answers = hdonut.model.load(dataset, idxs)
-        predicted, perplexities, positions = hdonut.model.forward_prompt(images, questions, answers)
+        sample = [dataset[idx] for idx in idxs]
+        predicted, perplexities, positions = hdonut.model.forward_prompt(sample, "first")
         print(predicted, perplexities)
 
         batch = torch.arange(len(idxs))

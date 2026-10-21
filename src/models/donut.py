@@ -1,9 +1,12 @@
+import random
 from collections import defaultdict
+from typing import Literal
 
 import torch
-from datasets.arrow_dataset import Dataset
 from PIL.Image import Image
 from transformers import DonutProcessor, VisionEncoderDecoderModel
+
+from src.data.vqa_dataset import VQASample
 
 
 class Donut:
@@ -23,14 +26,6 @@ class Donut:
         )
         self.model.eval()
 
-    def load(
-        self,
-        dataset: Dataset,
-        idxs: list[int],
-    ) -> tuple[list[Image], list[str], list[str]]:
-        rows = dataset[idxs]
-        return rows["image"], rows["question"], [a[0] for a in rows["answers"]]
-
     def _prompts(self, questions: list[str]) -> list[str]:
         return [f"<s_docvqa><s_question>{q}</s_question><s_answer>" for q in questions]
 
@@ -47,10 +42,22 @@ class Donut:
     @torch.no_grad()
     def forward_prompt(
         self,
-        images: list[Image],
-        questions: list[str],
-        answers: list[str] | None = None,
+        sample: list[VQASample],
+        perplexity: Literal["first", "random"] | None = None,
     ) -> tuple[list[str], torch.Tensor | None, torch.Tensor]:
+        """Generate the first token.
+
+        Args:
+            - sample: list of VQA examples to run in a single batch.
+
+        Returns:
+            - predicted: predicted token.
+            - perplexities: perplexity score of that token.
+            - positions: id of that token in its own sequence.
+        """
+        images = [s.image for s in sample]
+        questions = [s.question for s in sample]
+
         tokenizer = self.processor.tokenizer
         ids, mask = self._tokenize(self._prompts(questions))
         positions = mask.sum(1) - 1
@@ -66,7 +73,12 @@ class Donut:
         predicted = tokenizer.batch_decode(logits.argmax(-1)[:, None])
 
         perplexities = None
-        if answers is not None:
+
+        if perplexity:
+            if perplexity == "first":
+                answers = [s.answers[0] for s in sample]
+            elif perplexity == "random":
+                answers = [random.choice(s.answers) for s in sample]
             first = torch.tensor(
                 [tokenizer(a, add_special_tokens=False).input_ids[0] for a in answers],
                 device=logits.device,

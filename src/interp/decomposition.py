@@ -1,15 +1,14 @@
 import torch
-from PIL.Image import Image
 from transformers.modeling_outputs import BaseModelOutput
 
+from src.data.vqa_dataset import VQASample
 from src.interp.hyperdonut import HyperDonut
 
 
 @torch.no_grad()
 def collect(
     hdonut: HyperDonut,
-    images: list[Image],
-    questions: list[str],
+    sample: list[VQASample],
     keys: list[str],
     batch_size: int = 8,
 ) -> dict[str, torch.Tensor]:
@@ -17,6 +16,9 @@ def collect(
 
     Returns, for each key, a float16 CPU tensor of shape (n_images, n_questions, d).
     """
+    images = [s.image for s in sample]
+    questions = [s.question for s in sample]
+
     donut = hdonut.model
     model = donut.model
     tokenizer = donut.processor.tokenizer
