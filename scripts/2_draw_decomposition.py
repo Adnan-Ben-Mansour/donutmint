@@ -1,9 +1,7 @@
-from src.utils.config import instantiate_config
 import colorsys
 
 import torch
 import tyro
-from datasets import load_dataset
 
 from src.interp.decomposition import collect, decompose
 from src.interp.hyperdonut import HyperDonut
@@ -11,6 +9,7 @@ from src.models.donut import Donut
 from src.rendering.drawer import Drawer
 from src.rendering.primitives import draw_hbar
 from src.rendering.teacher import draw_donut
+from src.utils.config import instantiate_config
 
 CODES = ["SI", "SV", "SK", "SQ", "SA", "SAV", "SO", "CI", "CV", "CK", "CQ", "CA", "CAV", "CO", "MI", "MX", "MO"]
 DECOMPOSED = ["SI", "SQ", "SK", "SV", "SAV", "SO", "CI", "CQ", "CA", "CAV", "CO", "MI", "MX", "MO"]
