@@ -9,8 +9,8 @@ format:
     uv run ruff format .
     uv run ruff check --fix .
 
-test:
-    uv run --env-file .env -m pytest
+test *args:
+    uv run --env-file .env -m pytest {{args}}
 
 setup:
     uv sync

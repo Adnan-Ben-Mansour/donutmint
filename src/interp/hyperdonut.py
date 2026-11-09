@@ -99,7 +99,14 @@ class HyperDonut:
                     handle = layer.register_forward_hook(self.get_forward_hook(key, info))
                     self.active_handles[key] = handle
 
-    def clear(self):
-        for handle in self.active_handles.values():
-            handle.remove()
-        self.active_handles = {}
+    def clear(
+        self,
+        remove_handles: bool = True,
+    ):
+        if remove_handles:
+            for handle in self.active_handles.values():
+                handle.remove()
+            self.active_handles = {}
+
+        self.cache = {}
+        self.overwrite = {}
