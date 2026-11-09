@@ -3,6 +3,8 @@ from dataclasses import replace
 import pytest
 import torch
 
+from src.interp.hyperdonut import HyperDonut
+
 
 def test_padding_right(hdonut):
     assert hdonut.model.processor.tokenizer.padding_side == "right", "padding should be set to right for batching"
@@ -67,3 +69,72 @@ def test_hook_identities(hdonut, examples):
         for t1, t2 in zip(x1, x2):
             torch.testing.assert_close(x1, x2)
     hdonut.clear()
+
+
+@pytest.mark.parametrize("key", HyperDonut.all_modules)
+def test_hook_edit_identity(hdonut, examples, key):
+    hdonut.clear()
+    hdonut.set_hooks([key, "OUT"])
+    hdonut.model.forward_prompt(examples, "first")
+    activations = list(hdonut.cache[key])
+    reference = list(hdonut.cache["OUT"])
+
+    hdonut.clear()
+    hdonut.set_hooks([key, "OUT"])
+    hdonut.overwrite[key] = activations
+    hdonut.model.forward_prompt(examples, "first")
+    edited = hdonut.cache["OUT"]
+
+    assert len(edited) == len(reference)
+    torch.testing.assert_close(edited[0], reference[0])
+
+
+@pytest.mark.parametrize("key", HyperDonut.all_modules)
+def test_hook_edit_effect(hdonut, examples, key):
+    if key == "OUT":
+        return
+
+    hdonut.clear()
+    hdonut.set_hooks([key, "OUT"])
+    hdonut.model.forward_prompt(examples, "first")
+    activations = list(hdonut.cache[key])
+    reference = list(hdonut.cache["OUT"])
+
+    hdonut.clear()
+    hdonut.set_hooks([key, "OUT"])
+    hdonut.overwrite[key] = [torch.zeros_like(a) for a in activations]
+    hdonut.model.forward_prompt(examples, "first")
+    edited = hdonut.cache["OUT"]
+
+    assert len(edited) == len(reference)
+    assert not torch.allclose(edited[0], reference[0]), f"{key}: overwrite had no effect"
+
+
+@pytest.mark.parametrize("layer", range(4))
+@pytest.mark.parametrize(
+    ("branch_in", "branch_out", "resid_out"),
+    [
+        ("SI", "SAV", "CI"),
+        ("CI", "CAV", "MI"),
+        ("MI", "MX", "MO"),
+    ],
+)
+def test_prenorm_write_only_changes_branch(hdonut, examples, layer, branch_in, branch_out, resid_out):
+    k, o, r = (f"{code}{layer}" for code in (branch_in, branch_out, resid_out))
+
+    hdonut.clear()
+    hdonut.set_hooks([k])
+    hdonut.model.forward_prompt(examples, "first")
+    h = hdonut.cache[k][0]
+    y = torch.randn_like(h) * h.std()
+
+    hdonut.clear()
+    hdonut.set_hooks([k, o, r])
+    hdonut.overwrite[k] = [y]
+    hdonut.model.forward_prompt(examples, "first")
+    h_orig = hdonut.cache[k][0]
+    branch = hdonut.cache[o][0]
+    resid = hdonut.cache[r][0]
+
+    torch.testing.assert_close(resid, h_orig + branch)
+    assert not torch.allclose(resid, y + branch)
