@@ -138,3 +138,11 @@ def test_prenorm_write_only_changes_branch(hdonut, examples, layer, branch_in, b
 
     torch.testing.assert_close(resid, h_orig + branch)
     assert not torch.allclose(resid, y + branch)
+
+
+@pytest.mark.parametrize("key2", HyperDonut.all_modules)
+@pytest.mark.parametrize("key1", HyperDonut.all_modules)
+def test_before(hdonut, before_tab, key1, key2):
+    hdonut_before = hdonut.before(key1, key2)
+    tab_before = before_tab[key1][key2]
+    assert hdonut_before == tab_before, f"hdonut.before({key1}, {key2}) = {hdonut_before} != {tab_before}"

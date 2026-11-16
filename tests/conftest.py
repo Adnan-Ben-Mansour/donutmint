@@ -39,3 +39,9 @@ def examples():
         )
 
     return samples
+
+
+@pytest.fixture
+def before_tab():
+    file = Path(__file__).parent / "assets" / "before_tab.json"
+    return json.loads(file.read_text())

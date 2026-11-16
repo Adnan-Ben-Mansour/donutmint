@@ -20,14 +20,13 @@ Write activations:
 4. at each call, the first element is used (pop(0)) and replaces the activation.
 5. the original activation goes into the cache.
 
-Pre-norm caveat (SI, CI, MI and their aliases SO, CO):
-Editing these layers do not change the residual stream!
 """
 
 from torch import nn
 from torch.utils.hooks import RemovableHandle
 from transformers.models.mbart import modeling_mbart
 
+from src.interp.hooked_decoder_layer_forward import hooked_decoder_layer_forward
 from src.interp.hooked_eager_attention import hooked_eager_attention_forward
 from src.models.donut import Donut
 
@@ -68,13 +67,21 @@ class HyperDonut:
         decoder_layers = self.model.model.decoder.model.decoder.layers
 
         modeling_mbart.eager_attention_forward = hooked_eager_attention_forward  # ty: ignore[invalid-assignment]
+        modeling_mbart.MBartDecoderLayer.forward = hooked_decoder_layer_forward
         for layer in decoder_layers:
+            layer.hook_si = nn.Identity()
+            layer.hook_ciso = nn.Identity()
+            layer.hook_mico = nn.Identity()
             for attn in (layer.self_attn, layer.encoder_attn):
                 impl = attn.config._attn_implementation
                 assert impl == "eager", f"attn_implementation must be 'eager', got {impl!r}"
                 attn.hook_pattern = nn.Identity()
 
-    def get_forward_pre_hook(self, key, info: str | int | None = None):
+    def get_forward_pre_hook(
+        self,
+        key,
+        info: str | int | None = None,
+    ):
         def hook(module, args, kwargs):
             if info is None:
                 print(
@@ -99,7 +106,11 @@ class HyperDonut:
 
         return hook
 
-    def get_forward_hook(self, key, info: int | None = None):
+    def get_forward_hook(
+        self,
+        key,
+        info: int | None = None,
+    ):
         def hook(module, args, output):
             x = output if info is None else output[info]
             self.cache[key].append(x.detach())
@@ -125,21 +136,21 @@ class HyperDonut:
         code, l = key[:-1], int(key[-1])
         layer = self.model.model.decoder.model.decoder.layers[l]
         return {
-            "SI": (layer.self_attn_layer_norm, True, 0),
+            "SI": (layer.hook_si, False, None),
             "SQ": (layer.self_attn.q_proj, False, None),
             "SK": (layer.self_attn.k_proj, False, None),
             "SV": (layer.self_attn.v_proj, False, None),
             "SA": (layer.self_attn.hook_pattern, False, None),
             "SAV": (layer.self_attn.out_proj, False, None),
-            "SO": (layer.encoder_attn_layer_norm, True, 0),
-            "CI": (layer.encoder_attn_layer_norm, True, 0),
+            "SO": (layer.hook_ciso, False, None),
+            "CI": (layer.hook_ciso, False, None),
             "CQ": (layer.encoder_attn.q_proj, False, None),
             "CK": (layer.encoder_attn.k_proj, False, None),
             "CV": (layer.encoder_attn.v_proj, False, None),
             "CA": (layer.encoder_attn.hook_pattern, False, None),
             "CAV": (layer.encoder_attn.out_proj, False, None),
-            "CO": (layer.final_layer_norm, True, 0),
-            "MI": (layer.final_layer_norm, True, 0),
+            "CO": (layer.hook_mico, False, None),
+            "MI": (layer.hook_mico, False, None),
             "MX": (layer.fc2, False, None),
             "MO": (layer, False, None),
         }[code]
@@ -171,3 +182,46 @@ class HyperDonut:
 
         self.cache = {}
         self.overwrite = {}
+
+    @staticmethod
+    def layer_of_key(key: str) -> tuple[int, int]:
+        if key in ("EMB", "INP"):
+            return (-1, 0)
+        elif key == "OUT":
+            return (4, 0)
+        tab = {
+            "SI": 0,
+            "SQ": 1,
+            "SK": 1,
+            "SV": 1,
+            "SA": 2,
+            "SO": 4,
+            "CI": 5,
+            "CQ": 6,
+            "CK": 6,
+            "CV": 6,
+            "CA": 7,
+            "CO": 9,
+            "MI": 10,
+            "MX": 11,
+            "MO": 12,
+        }
+        return (int(key[-1]), tab[key[:2]] + len(key) - 3)
+
+    @staticmethod
+    def before(
+        key1: str,
+        key2: str,
+    ):
+        l1 = HyperDonut.layer_of_key(key1)
+        l2 = HyperDonut.layer_of_key(key2)
+        if key2[:2] in ("CV", "CK"):
+            return key1 == "EMB"
+        if key1[:2] == "CV" and key2 == "CA" + key1[-1]:
+            return False
+        if key1 == "EMB" and key2[-1] == "0":
+            return key2[0] != "S" and key2[:2] not in ("CI", "CQ")
+        if key1[:2] == "SV" and key2[:2] == "SA" and len(key2) == 3:
+            return l1[0] < l2[0]
+
+        return l1 < l2

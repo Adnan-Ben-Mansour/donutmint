@@ -1,7 +1,7 @@
 [project]
 name = "donutmint"
 version = "0.1.0"
-description = "Add your description here"
+description = "Code for our paper 'Interpret, Prune, and Distill Donut : Towards Leightweight VLMs for VQA on Documents'."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
@@ -13,6 +13,8 @@ dependencies = [
     "matplotlib>=3.11.2",
     "pillow>=12.3.0",
     "python-dotenv>=1.2.4",
+    "scienceplots>=2.2.2",
+    "tol-colors>=2.2.0",
     "torch>=2.14.1",
     "torchvision>=0.29.1",
     "transformers>=5.20.1",
