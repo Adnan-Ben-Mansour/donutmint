@@ -1,4 +1,9 @@
 import matplotlib.pyplot as plt
+import scienceplots  # noqa: F401
+
+plt.style.use(["science"])
+
+type Color = tuple[float, float, float] | tuple[float, float, float, float] | str
 
 
 class Drawer:

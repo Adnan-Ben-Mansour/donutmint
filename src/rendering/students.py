@@ -2,14 +2,14 @@ from collections.abc import Mapping
 
 from matplotlib.patches import FancyBboxPatch, Polygon, Rectangle
 
-from src.rendering.drawer import Drawer
+from src.rendering.drawer import Color, Drawer
 
 
 def draw_fine_student(
     drawer: Drawer,
     kept: dict[int, dict[str, list[int] | None]],
     *,
-    theme: Mapping[str, tuple[float, float, float] | str],
+    theme: Mapping[str, Color],
     striped: set[tuple[int, str]] | None = None,
     nb_heads: int | None = 16,
 ):

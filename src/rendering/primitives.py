@@ -4,7 +4,7 @@ from collections.abc import Callable, Sequence
 from matplotlib.collections import PatchCollection
 from matplotlib.patches import Polygon, Rectangle
 
-from src.rendering.drawer import Drawer
+from src.rendering.drawer import Color, Drawer
 
 K45 = math.sqrt(2) - 1
 
@@ -12,7 +12,7 @@ K45 = math.sqrt(2) - 1
 def draw_rect(
     drawer: Drawer,
     xywh: tuple[float, float, float, float],
-    color: tuple[float, float, float] | str,
+    color: Color,
     title: str | None = None,
     *,
     fontsize: float = 48,
@@ -47,7 +47,7 @@ def draw_rect(
 def draw_block(
     drawer: Drawer,
     xywh: tuple[float, float, float, float],
-    color: tuple[float, float, float] | str,
+    color: Color,
     title: str | None = None,
     *,
     top: Sequence[tuple[float, float]] | None = None,
@@ -117,7 +117,7 @@ def draw_block(
 def draw_swin_embedding(
     drawer: Drawer,
     xywh: tuple[float, float, float, float],
-    color: tuple[float, float, float] | str,
+    color: Color,
     title: str | None = None,
     *,
     notch_top: tuple[float, float],
@@ -166,7 +166,7 @@ def draw_swin_embedding(
 def draw_hbar(
     drawer: Drawer,
     xywh: tuple[float, float, float, float],
-    cmap: Callable[[float], tuple[float, float, float] | str],
+    cmap: Callable[[float], Color],
     vmin: float,
     vmax: float,
     title: str | None = None,

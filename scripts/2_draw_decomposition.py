@@ -17,7 +17,7 @@ DECOMPOSED = ["SI", "SQ", "SK", "SV", "SAV", "SO", "CI", "CQ", "CA", "CAV", "CO"
 
 def main(
     n: int = 32,
-    batch_size: int = 8,
+    batch_size: int = 4,
     data_cfg: str = "./config/data/docvqa_validation.yaml",
     output: str = "./outputs/donut_decomposition",
 ):

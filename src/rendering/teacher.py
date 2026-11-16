@@ -3,17 +3,26 @@ from collections.abc import Mapping, Sequence
 from matplotlib.colors import to_rgb
 from matplotlib.patches import FancyBboxPatch
 
-from src.rendering.drawer import Drawer
+from src.rendering.drawer import Color, Drawer
 from src.rendering.primitives import K45, draw_block, draw_rect, draw_swin_embedding
+
+
+def tex_key(
+    key: str,
+    layer: int | None = None,
+):
+    if layer is None:
+        return rf"$\textrm{{{key}}}$"
+    return rf"$\textrm{{{key}}}_{{{layer}}}$"
 
 
 def draw_donut(
     drawer: Drawer,
     inputs: Sequence[str],
     outputs: Sequence[str] | str,
-    colors: Mapping[tuple[int, str], tuple[float, float, float] | str],
+    colors: Mapping[tuple[int, str], Color],
     *,
-    theme: Mapping[tuple[int, str], tuple[float, float, float] | str],
+    theme: Mapping[tuple[int, str], Color],
     split_io: bool = True,
     frames: bool = True,
     group_gap: float = 50,
@@ -34,7 +43,7 @@ def draw_donut(
     row_gap = 40
     y_k, y_q = 220, 440
     label_h = 110
-    sub = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
+    # sub = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
 
     nb_tokens = len(inputs)
     if isinstance(outputs, str):
@@ -274,7 +283,7 @@ def draw_donut(
                 drawer.ax.text(
                     (a + b) / 2 + (s / 2 if notch_near_text else 0),
                     ty,
-                    code + str(l).translate(sub),
+                    tex_key(code, l),
                     ha="center",
                     va="center",
                     rotation=rotation,

@@ -13,7 +13,7 @@ from src.utils.config import instantiate_config
 
 def main(
     n_samples: int = 32,
-    batch_size: int = 8,
+    batch_size: int = 4,
     data_cfg: str = "./config/data/docvqa_validation.yaml",
 ):
     n_tokens = 1
