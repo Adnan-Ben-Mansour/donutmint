@@ -41,7 +41,7 @@ def draw_fine_student(
 
         grid: list[tuple[list[float], list[float]]] = [([bx + c * col_w] * 2, [by, by + block_h]) for c in (1, 2)]
         if nb_heads:
-            grid += [([bx, bx + 3 * col_w], [by + r * row_h] * 2) for r in range(1, nb_heads)]
+            grid += [([bx, bx + 2 * col_w], [by + r * row_h] * 2) for r in range(1, nb_heads)]
         for xs, ys in grid:
             (line,) = drawer.ax.plot(xs, ys, color="black", alpha=0.2, linewidth=2 * pt)
             line.set_clip_path(clip)

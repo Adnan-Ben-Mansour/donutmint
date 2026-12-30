@@ -188,7 +188,7 @@ def draw_hbar(
     drawer.ax.add_patch(
         Rectangle((x, y), width, height, facecolor="none", edgecolor="black", linewidth=4 * drawer.pt_per_unit)
     )
-    pad = 0.3 * fontsize
+    pad = 0.0 * fontsize
     font = fontsize * drawer.pt_per_unit
     if title:
         drawer.ax.text(x + width / 2, y - pad, title, ha="center", va="bottom", fontsize=font)

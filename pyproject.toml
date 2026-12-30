@@ -1,7 +1,7 @@
 [project]
 name = "donutmint"
 version = "0.1.0"
-description = "Code for our paper 'Interpret, Prune, and Distill Donut : Towards Leightweight VLMs for VQA on Documents'."
+description = "Reimplementation of our paper 'Interpret, Prune, and Distill Donut : Towards Lightweight VLMs for VQA on Documents'."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
@@ -30,3 +30,6 @@ dev = [
 
 [tool.ruff]
 line-length = 120
+
+[tool.ty.rules]
+invalid-mutable-override = "ignore"

@@ -1,6 +1,5 @@
 import colorsys
 
-import matplotlib
 import tol_colors as tc
 import torch
 import tyro
@@ -130,7 +129,7 @@ def main(
         minmax[0],
         minmax[1],
         r"Skipping ($\|p_\mathrm{skip} - p\|_2$)",
-        fontsize=fontsize,
+        fontsize=fontsize * 2,
         fmt="{:.1f}",
     )
     drawer.save(f"{output}.pdf")

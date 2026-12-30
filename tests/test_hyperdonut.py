@@ -119,7 +119,7 @@ def test_hook_edit_effect(hdonut, examples, key):
         ("MI", "MX", "MO"),
     ],
 )
-def test_prenorm_write_only_changes_branch(hdonut, examples, layer, branch_in, branch_out, resid_out):
+def test_write_changes_branch_and_residual(hdonut, examples, layer, branch_in, branch_out, resid_out):
     k, o, r = (f"{code}{layer}" for code in (branch_in, branch_out, resid_out))
 
     hdonut.clear()
@@ -136,8 +136,8 @@ def test_prenorm_write_only_changes_branch(hdonut, examples, layer, branch_in, b
     branch = hdonut.cache[o][0]
     resid = hdonut.cache[r][0]
 
-    torch.testing.assert_close(resid, h_orig + branch)
-    assert not torch.allclose(resid, y + branch)
+    torch.testing.assert_close(resid, y + branch)
+    assert not torch.allclose(resid, h_orig + branch)
 
 
 @pytest.mark.parametrize("key2", HyperDonut.all_modules)

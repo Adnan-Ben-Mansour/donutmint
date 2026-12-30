@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import matplotlib.pyplot as plt
 import scienceplots  # noqa: F401
 
@@ -29,7 +31,7 @@ class Drawer:
 
     def save(
         self,
-        output: str = "./outputs/temp.pdf",
+        output: str | Path = "./outputs/temp.pdf",
     ):
         self.fig.savefig(output)
         plt.close(self.fig)

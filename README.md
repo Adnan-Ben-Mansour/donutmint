@@ -7,7 +7,11 @@
 [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
-Code for our paper "Interpret, Prune, and Distill Donut : Towards Leightweight VLMs for VQA on Documents".
+Reimplementation of our paper "Interpret, Prune, and Distill Donut : Towards Lightweight VLMs for VQA on Documents" (ICDAR 2025 Workshops). 
+
+**Warning:** this is not the exact code used for the paper. It was rewritten afterwards and differs in a few places.
+
+The interpretability part is available while the knowledge distillation part is not included yet and will be added later.
 
 # Installation
 

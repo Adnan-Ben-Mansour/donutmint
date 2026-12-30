@@ -12,7 +12,7 @@ from src.utils.config import instantiate_config
 
 
 def main(
-    n_samples: int = 32,
+    n: int = 32,
     batch_size: int = 4,
     data_cfg: str = "./config/data/docvqa_validation.yaml",
 ):
@@ -62,6 +62,9 @@ def main(
     theme = {k: colorsys.hsv_to_rgb(*v) for k, v in hsv_theme.items()}
 
     dataset = instantiate_config(data_cfg)
+    idxs = list(range(0, len(dataset), len(dataset) // n))[:n]
+    assert len(idxs) == n, f"error: size of idxs {len(idxs)} != n={n}"
+    batched_samples = [[dataset[idx] for idx in idxs[i : i + batch_size]] for i in range(0, n, batch_size)]
 
     all_modules = ["EMB", "INP", "OUT"] + [
         f"{code}{l}"
@@ -91,13 +94,11 @@ def main(
     hdonut.set_hooks(all_modules)
 
     rms_per_key: dict[str, list[torch.Tensor]] = {}
-    for start in range(0, n_samples, batch_size):
-        idxs = list(range(start, min(start + batch_size, n_samples)))
-        sample = [dataset[idx] for idx in idxs]
-        predicted, perplexities, positions = hdonut.model.forward_prompt(sample, "first")
+    for samples in batched_samples:
+        predicted, perplexities, positions = hdonut.model.forward_prompt(samples, "first")
         print(predicted, perplexities)
 
-        batch = torch.arange(len(idxs))
+        batch = torch.arange(len(samples))
         for key, v in hdonut.cache.items():
             assert len(v) == 1, f"{key}: {len(v)} appels au lieu de 1"
             if key in ("INP", "OUT"):
@@ -107,11 +108,11 @@ def main(
             elif key[:2] in ("SA", "CA"):
                 continue
 
-            if key == "EMB":
-                x = v[0].mean(1)
+            if key == "EMB" or key[:2] in ("CK", "CV"):
+                x = v[0]
             else:
-                x = v[0][batch, positions]
-            rms = x.norm(dim=-1) / x.shape[-1] ** 0.5
+                x = v[0][batch, positions][:, None]
+            rms = (x.norm(dim=-1) / x.shape[-1] ** 0.5).mean(1)
             rms_per_key.setdefault(key, []).append(rms.float().cpu())
 
         for key in hdonut.cache:

@@ -34,7 +34,7 @@ def main(
     torch.save({"idxs": idxs, "norms": norms}, f"{output}.pt")
     for key in ["INP", "SI0"]:
         r = norms[key]
-        print(f"{key}: f1/f0 = {r['f1'] / r['f0']:.2e}, f12/f0 = {r['f12'] / r['f0']:.2e} (attendu ~0)")
+        print(f"{key}: f1/f0 = {r['f1'] / r['f0']:.2e}, f12/f0 = {r['f12'] / r['f0']:.2e} (expected ~0)")
 
     unimodal = {key: r["f1"] / (r["f1"] + r["f2"]) for key, r in norms.items()}
     raw = {key: torch.log1p(torch.tensor(r["f12"] / r["f0"])).item() for key, r in norms.items()}
@@ -71,8 +71,8 @@ def main(
         return colorsys.hsv_to_rgb(h_mid, t * max(s_q, s_i), 1 - t * (1 - min(v_q, v_i)))
 
     views = [
-        ("unimodal", unimodal, cmap_unimodal, cmap_unimodal(1.0), "part de l'image  (0 = texte, 1 = image)"),
-        ("multimodal", multimodal, cmap_multimodal, cmap_multimodal(0.0), "interaction (normalisée)"),
+        ("unimodal", unimodal, cmap_unimodal, cmap_unimodal(1.0), "(0 = text, 1 = image)"),
+        ("multimodal", multimodal, cmap_multimodal, cmap_multimodal(0.0), "interaction (normalized)"),
     ]
     for name, values, cmap, image_only, title in views:
         colors = {(0, key): cmap(v) for key, v in values.items() if key != "INP"}
@@ -99,7 +99,7 @@ def main(
             0,
             1,
             title,
-            fontsize=fontsize,
+            fontsize=fontsize * 2,
             fmt="{:.1f}",
         )
         drawer.save(f"{output}_{name}.pdf")
